@@ -110,11 +110,11 @@ body[data-m=view] #vig{opacity:1}
 <div id="vig"></div><div id="flash"></div><div id="load"><p id="lt"></p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const $=s=>document.querySelector(s),T=THREE,R=4,D2R=Math.PI/180;
-let tp=0,mode='intro',stream=null,hasGyro=false,yaw=0,pitch=0,fovT=76,dwell=0,tS=0,idle=1,dr=0,lx=0,ly=0,auto=true,tol=.3,vx=0,vy=0,gsum=null,gn=0;
+const $=s=>document.querySelector(s),T=THREE,R=4,D2R=Math.PI/180,VF=+new URLSearchParams(location.search).get("fov")||66;
+let tp=0,mode='intro',stream=null,hasGyro=false,yaw=0,pitch=0,fovT=76,dwell=0,tS=0,idle=1,dr=0,lx=0,ly=0,auto=true,tol=.3,vx=0,vy=0,gsum=null,gn=0,VFe=VF;
 const retEl=$('#ret'),v=$('#v'),shots=[],targets=[],f0=new T.Vector3(),pf=new T.Vector3(0,0,-1),F=new T.Vector3();
 const renderer=new T.WebGLRenderer({canvas:$('#gl'),alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(62,1,.1,100);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(VF,1,.1,100);
 const devQ=new T.Quaternion(),tq=new T.Quaternion(),offQ=new T.Quaternion(),lookQ=new T.Quaternion(),eu=new T.Euler(),dummy=new T.Object3D();
 const zee=new T.Vector3(0,0,1),q1=new T.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2),q0=new T.Quaternion();
 function setMode(m){mode=m;document.body.dataset.m=m}
@@ -124,7 +124,7 @@ addEventListener('deviceorientation',e=>{if(e.alpha==null)return;if(!hasGyro){ha
  eu.set(e.beta*D2R,e.alpha*D2R,-e.gamma*D2R,'YXZ');tq.setFromEuler(eu).multiply(q1).multiply(q0.setFromAxisAngle(zee,-(screen.orientation?screen.orientation.angle:(window.orientation||0))*D2R))});
 /* masque de fondu des bords */
 const fc=document.createElement('canvas');fc.width=fc.height=64;const fx=fc.getContext('2d'),fi=fx.createImageData(64,64);
-for(let y=0;y<64;y++)for(let x=0;x<64;x++){const s=Math.min(1,Math.min(x,y,63-x,63-y)/16),a=Math.round(255*s*s*s*(s*(6*s-15)+10)),i=(y*64+x)*4;fi.data[i]=fi.data[i+1]=fi.data[i+2]=a;fi.data[i+3]=255}
+for(let y=0;y<64;y++)for(let x=0;x<64;x++){const s=Math.min(1,Math.min(x,y,63-x,63-y)/12),a=Math.round(255*s*s*s*(s*(6*s-15)+10)),i=(y*64+x)*4;fi.data[i]=fi.data[i+1]=fi.data[i+2]=a;fi.data[i+3]=255}
 fx.putImageData(fi,0,0);const feather=new T.CanvasTexture(fc);
 const hc=document.createElement('canvas');hc.width=hc.height=64;{const g=hc.getContext('2d'),d=g.createRadialGradient(32,32,4,32,32,32);d.addColorStop(0,'#fff');d.addColorStop(1,'#000');g.fillStyle=d;g.fillRect(0,0,64,64)}const haloA=new T.CanvasTexture(hc);
 const dn=(a,n)=>{const k=document.createElement('canvas');k.width=k.height=n;k.getContext('2d').drawImage(a,0,0,n,n);return k};
@@ -154,44 +154,67 @@ function makeTargets(f){
   g.position.copy(d).multiplyScalar(R*.96);g.lookAt(0,0,0);g.renderOrder=999;scene.add(g);targets.push({g,m,m2,d,done:false,fade:0})}})}
 const lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},eo=x=>1-Math.pow(1-x,3),ei=x=>x*x*x;
 /* capture : la photo est collée dans l’espace là où tu visais */
+const TW=64,ds=(a,w,h)=>{const k=document.createElement('canvas');k.width=w;k.height=h;k.getContext('2d').drawImage(a,0,0,w,h);return k},
+ bl=(g,u,v)=>{const x=u*(g.w-1),y=v*(g.h-1),i=x|0,j=y|0,fx=x-i,fy=y-j,a=g.a,w=g.w,k=j*w+i;return(a[k]*(1-fx)+a[k+1]*fx)*(1-fy)+(a[k+w]*(1-fx)+a[k+w+1]*fx)*fy};
+function grayOf(c){const th=Math.round(TW*c.height/c.width),d=ds(ds(ds(c,TW*6,th*6),TW*2,th*2),TW,th).getContext('2d').getImageData(0,0,TW,th).data,a=new Float32Array(TW*th);for(let i=0;i<a.length;i++)a[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];return{a,w:TW,h:th}}
+/* cherche le petit décalage (yaw/pitch) + le vrai champ de vision qui superposent au mieux la nouvelle photo sur ses voisines (corrélation normalisée) */
+function align(q,g,nbs){
+ const GX=14,GY=24,P=[],A=[],tv0=Math.tan(VFe*D2R/2),as=cam.aspect;
+ for(let i=0;i<GX;i++)for(let j=0;j<GY;j++){const u=.06+.88*(i+.5)/GX,v=.06+.88*(j+.5)/GY;P.push((u-.5)*2*as,(.5-v)*2);A.push(bl(g,u,v))}
+ const inv=nbs.map(n=>n.q.clone().invert()),qd=new T.Quaternion(),qc=new T.Quaternion(),rel=new T.Quaternion(),M=new T.Matrix4(),e2=new T.Euler();
+ let best={s:-9},zero=-9;
+ for(const f of[.94,.97,1,1.03,1.06])for(let dy=-7;dy<=7;dy++)for(let dp=-3;dp<=3;dp++){
+  const ey=dy*.0075,ep=dp*.0075,tv=tv0*f;qc.copy(q).multiply(qd.setFromEuler(e2.set(ep,ey,0,'YXZ')));
+  let n=0,sa=0,sb=0,saa=0,sbb=0,sab=0;
+  nbs.forEach((nb,k)=>{const e=M.makeRotationFromQuaternion(rel.copy(inv[k]).multiply(qc)).elements;
+   for(let i=0;i<A.length;i++){const x=P[2*i]*tv,y=P[2*i+1]*tv,z=e[2]*x+e[6]*y-e[10];if(z>-.05)continue;
+    const iz=-1/z,u=.5+(e[0]*x+e[4]*y-e[8])*iz/(2*tv*as),v=.5-(e[1]*x+e[5]*y-e[9])*iz/(2*tv);
+    if(u<.03||u>.97||v<.03||v>.97)continue;const a=A[i],b=bl(nb.g,u,v);n++;sa+=a;sb+=b;saa+=a*a;sbb+=b*b;sab+=a*b}});
+  if(n<50)continue;const d=(n*saa-sa*sa)*(n*sbb-sb*sb);if(d<=0)continue;
+  const sc=(n*sab-sa*sb)/Math.sqrt(d)-.004*(Math.abs(dy)+Math.abs(dp))-.5*Math.abs(f-1);
+  if(f===1&&!dy&&!dp)zero=sc;if(sc>best.s)best={s:sc,y:ey,p:ep,f}}
+ return best.s>.4&&best.s>zero+.04?best:null}
 function snap(){
  if(mode!=='cap')return;
  const h=Math.min(1100,Math.round(innerHeight*Math.min(devicePixelRatio,2))),w=Math.round(h*innerWidth/innerHeight),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
- F.set(0,0,-1).applyQuaternion(cam.quaternion);
+ const qs=hasGyro?offQ.clone().multiply(tq):cam.quaternion.clone();F.set(0,0,-1).applyQuaternion(qs);
  if(stream&&v.videoWidth){const s=Math.max(w/v.videoWidth,h/v.videoHeight),dw=v.videoWidth*s,dh=v.videoHeight*s;x.drawImage(v,(w-dw)/2,(h-dh)/2,dw,dh)}
  else{const hu=(Math.atan2(F.x,-F.z)/D2R+360)%360,g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,`hsl(${hu},75%,${55+F.y*25}%)`);g.addColorStop(1,`hsl(${hu+70},70%,22%)`);x.fillStyle=g;x.fillRect(0,0,w,h);
   x.strokeStyle='rgba(255,255,255,.35)';for(let i=0;i<w;i+=45){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}for(let i=0;i<h;i+=45){x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke()}
   x.fillStyle='#fff';x.font='bold 60px sans-serif';x.textAlign='center';x.fillText(shots.length+1,w/2,h/2)}
+ const gy=grayOf(c),nbs=shots.filter(o=>o.d.angleTo(F)<VFe*D2R*.9).sort((a,b)=>a.d.angleTo(F)-b.d.angleTo(F)).slice(0,6),
+ al=nbs.length?align(qs,gy,nbs):null;
+ if(al){qs.multiply(new T.Quaternion().setFromEuler(new T.Euler(al.p,al.y,0,'YXZ')));VFe=Math.max(54,Math.min(82,2*Math.atan(Math.tan(VFe*D2R/2)*(1+.6*(al.f-1)))/D2R));F.set(0,0,-1).applyQuaternion(qs)}
  const th=dn(dn(dn(c,256),64),16),dd=th.getContext('2d').getImageData(0,0,16,16).data,mm=[0,0,0];
  for(let i=0;i<1024;i+=4){mm[0]+=dd[i];mm[1]+=dd[i+1];mm[2]+=dd[i+2]}
  const gk=gsum?mm.map((q,i)=>Math.min(1.18,Math.max(.85,1+.7*(gsum[i]/gn/(q||1)-1)))):[1,1,1];
  gsum=gsum||[0,0,0];mm.forEach((q,i)=>gsum[i]+=q);gn++;
- const ph=2*R*Math.tan(cam.fov*D2R/2),tex=new T.CanvasTexture(c),
+ const ph=2*R*Math.tan(VFe*D2R/2),tex=new T.CanvasTexture(c),
   mat=new T.MeshBasicMaterial({map:tex,alphaMap:feather,transparent:true,opacity:0,depthWrite:false,depthTest:false,side:T.DoubleSide}),
   m=new T.Mesh(new T.PlaneGeometry(ph*cam.aspect*1.07,ph*1.07),mat);
- m.position.copy(F).multiplyScalar(R);m.quaternion.copy(cam.quaternion);m.renderOrder=shots.length;
+ m.position.copy(F).multiplyScalar(R);m.quaternion.copy(qs);m.renderOrder=shots.length;
  tex.anisotropy=renderer.capabilities.getMaxAnisotropy();if(!renderer.capabilities.isWebGL2){tex.generateMipmaps=false;tex.minFilter=T.LinearFilter}
  mat.color.setRGB(gk[0],gk[1],gk[2]);
  const ht=new T.CanvasTexture(th);ht.generateMipmaps=false;ht.minFilter=T.LinearFilter;
  const hm=new T.MeshBasicMaterial({map:ht,alphaMap:haloA,transparent:true,opacity:0,depthWrite:false,depthTest:false,side:T.DoubleSide}),
-  hh=new T.Mesh(new T.PlaneGeometry(ph*cam.aspect*3,ph*3),hm);hm.color.setRGB(gk[0],gk[1],gk[2]);hh.position.z=-.5;hh.renderOrder=-1000+shots.length;m.add(hh);scene.add(m);
- shots.push({m,h:hm,born:performance.now()/1000,d:F.clone()});
+  hh=new T.Mesh(new T.PlaneGeometry(ph*cam.aspect*2.2,ph*2.2),hm);hm.color.setRGB(gk[0],gk[1],gk[2]);hh.position.z=-.5;hh.renderOrder=-1000+shots.length;m.add(hh);scene.add(m);
+ shots.push({m,h:hm,q:qs.clone(),g:gy,born:performance.now()/1000,d:F.clone()});
  if(!targets.length)makeTargets(F);
  let left=0;targets.forEach(t=>{if(!t.done&&t.d.angleTo(F)<tol)t.done=true;if(!t.done)left++});
  targets.forEach(t=>{if(t.done&&!t.fade)t.fade=performance.now()/1000});ripple(F);dwell=0;
  const fl=$('#flash');fl.classList.remove('f');void fl.offsetWidth;fl.classList.add('f');navigator.vibrate&&navigator.vibrate(18);
  upd();hint(left?`Super ! Encore ${left} anneaux : tourne lentement, haut et bas aussi`:'Sphère complète ✦ Appuie sur 3D')}
 const ripples=[];
-function ripple(d){const m=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthTest:false,side:T.DoubleSide}),r=new T.Mesh(new T.RingGeometry(.9,.94,64),m);r.position.copy(d).multiplyScalar(R*.95);r.lookAt(0,0,0);r.renderOrder=998;scene.add(r);ripples.push({r,m,b:performance.now()/1000});const s=$('#shut');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
+function ripple(d){const m=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthTest:false,side:T.DoubleSide}),r=new T.Mesh(new T.RingGeometry(.9,.94,64),m);r.position.copy(d).multiplyScalar(R*.95);r.lookAt(0,0,0);r.renderOrder=998;scene.add(r);ripples.push({r,m,b:performance.now()/1000,dl:0});const r2=r.clone(),m2=m.clone();r2.material=m2;m2.opacity=0;scene.add(r2);ripples.push({r:r2,m:m2,b:performance.now()/1000+.14,dl:1});const s=$('#shut');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
 $('#shut').onclick=snap;
 $('#auto').onclick=()=>{auto=!auto;dwell=0;$('#auto').classList.toggle('off',!auto);$('#auto span').textContent=auto?'Auto':'Manuel';hint(auto?'Capture automatique activée':'Capture manuelle : appuie sur le bouton blanc quand tu es aligné')};
 $('#reset').onclick=async()=>{shots.forEach(s=>{scene.remove(s.m);s.m.material.map.dispose();s.h.map.dispose();s.m.material.dispose()});shots.length=0;targets.forEach(t=>scene.remove(t.g));targets.length=0;
- yaw=pitch=0;cam.fov=62;setMode('cap');if(!stream)await startCam();upd();hint('On repart : vise ton point de départ')};
+ yaw=pitch=0;cam.fov=VF;setMode('cap');if(!stream)await startCam();upd();hint('On repart : vise ton point de départ')};
 /* transformation 3D */
 const steps=['Alignement des images','Reconstruction sphérique','Immersion'];
 $('#go').onclick=()=>{if(shots.length<2||mode!=='cap')return;
  f0.set(0,0,-1).applyQuaternion(cam.quaternion);targets.forEach(t=>t.g.visible=false);setMode('trans');tS=performance.now();
- steps.forEach((s,i)=>setTimeout(()=>{const e=$('#lt');e.style.opacity=0;setTimeout(()=>{e.textContent=s;e.style.opacity=1},200)},i*2200));};
+ steps.forEach((s,i)=>setTimeout(()=>{const e=$('#lt');e.style.opacity=0;setTimeout(()=>{e.textContent=s;e.style.opacity=1},200)},i*2400));};
 /* contrôle tactile / souris */
 const gl=$('#gl');
 gl.addEventListener('pointerdown',e=>{dr=1;vx=vy=0;lx=e.clientX;ly=e.clientY;idle=0});
@@ -208,7 +231,7 @@ function tick(){requestAnimationFrame(tick);
  offQ.setFromEuler(eu.set(pitch,yaw,0,'YXZ'));
  const devFull=offQ.clone().multiply(devQ);
  if(mode==='trans'){
-  const p=Math.min(1,(performance.now()-tS)/6800);tp=p;
+  const p=Math.min(1,(performance.now()-tS)/7400);tp=p;
   const D=11*(ss(0,.34,p)-ss(.6,1,p));
   const spin=Math.PI*1.7*ss(.1,.9,p);
   const dir=f0.clone().negate().applyAxisAngle(new T.Vector3(0,1,0),spin);
@@ -220,16 +243,16 @@ function tick(){requestAnimationFrame(tick);
  }else{cam.position.set(0,0,0);cam.quaternion.copy(devFull);if(mode==='view')cam.fov=lerp(cam.fov,fovT,.1)}
  cam.updateProjectionMatrix();
  sm.opacity=lerp(sm.opacity,(mode==='trans'||mode==='view')?.9:0,.04);
- shots.forEach((s,i)=>{const a=Math.min(1,(now-s.born)/.5),e=eo(a);s.m.material.opacity=e;s.h.opacity=e*.95;
-  const o=i/shots.length*.15,b=mode==='trans'?ss(.03+o,.3+o,tp)-ss(.58+o,.88,tp):0;s.m.position.copy(s.d).multiplyScalar(R*(1+.3*b));s.m.scale.setScalar(1+.12*(1-e)+.06*b)});
+ shots.forEach((s,i)=>{const a=Math.min(1,(now-s.born)/.7),e=eo(a);s.m.material.opacity=e;s.h.opacity=e*.7;
+  const o=i/shots.length*.15,b=mode==='trans'?ss(.03+o,.3+o,tp)-ss(.58+o,.88,tp):0;s.m.position.copy(s.d).multiplyScalar(R*(1+.3*b));s.m.scale.setScalar(1+.07*(1-e)+.06*b)});
  if(mode==='cap'&&targets.length){
   F.set(0,0,-1).applyQuaternion(cam.quaternion);
   const sp=F.angleTo(pf)/Math.max(dt,.001);pf.copy(F);let hit=null;
   targets.forEach((t,i)=>{if(t.done){if(t.g.visible){const k=Math.min(1,(now-t.fade)/.5);t.g.scale.setScalar(1+.9*eo(k));t.m.opacity=1-k;t.m2.opacity=.1*(1-k);if(k>=1)t.g.visible=false}return}const a=t.d.angleTo(F);
    t.m.opacity=lerp(t.m.opacity,a<.5?1:.5,.15);t.m2.opacity=lerp(t.m2.opacity,a<.3?.26:.08,.15);t.g.scale.setScalar(1+.05*Math.sin(now*3+i));t.m.color.setHex(a<.12?0x9fe9ff:0xffffff);
    if(a<.1)hit=t});
-  retEl.classList.toggle('lock',!!hit&&auto);retEl.style.setProperty('--d',Math.min(1,dwell/.8));if(auto&&hit&&sp<.7){dwell+=dt;hit.g.scale.setScalar(1-eo(Math.min(1,dwell/.8))*.45);hit.m2.opacity=.1+dwell*.4;if(dwell>.8)snap()}else dwell=0}
- for(let i=ripples.length-1;i>=0;i--){const q=ripples[i],k=(now-q.b)/.9;if(k>=1){scene.remove(q.r);ripples.splice(i,1);continue}q.r.scale.setScalar(1+3*eo(k));q.m.opacity=.9*(1-k)}
+  retEl.classList.toggle('lock',!!hit&&auto);retEl.style.setProperty('--d',Math.min(1,dwell/.8));if(auto&&hit&&sp<.3){dwell+=dt;hit.g.scale.setScalar(1-eo(Math.min(1,dwell/.8))*.45);hit.m2.opacity=.1+dwell*.4;if(dwell>.8)snap()}else dwell=0}
+ for(let i=ripples.length-1;i>=0;i--){const q=ripples[i],k=(now-q.b)/1.2;if(k>=1){scene.remove(q.r);ripples.splice(i,1);continue}if(k<0){q.m.opacity=0;continue}q.r.scale.setScalar(1+(q.dl?2:3.2)*eo(k));q.m.opacity=(q.dl?.3:.7)*Math.pow(1-k,1.6)}
  renderer.render(scene,cam)}
 tick();
 </script></body></html>
