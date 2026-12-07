@@ -98,11 +98,8 @@ h1{font-weight:600;letter-spacing:-.03em;font-size:clamp(56px,17vw,120px);backgr
 body[data-m=view] #auto,body[data-m=trans] #auto{display:none}
 #vig{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 1.8s;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(3,4,12,.55))}
 body[data-m=view] #vig{opacity:1}
-#arrow{--h:0;position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;display:grid;place-items:center;opacity:0;transition:opacity .45s var(--sm);will-change:transform;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.07));backdrop-filter:blur(22px) saturate(190%);-webkit-backdrop-filter:blur(22px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 16px rgba(255,255,255,.08),0 8px 26px rgba(0,0,0,.3),0 0 calc(8px + 30px*var(--h)) rgba(120,225,255,calc(.12 + .65*var(--h)))}
+#arrow{position:absolute;top:236px;left:50%;transform:translateX(-50%);padding:5px 13px;border-radius:99px;font-size:12px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .5s var(--sm);background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.06));backdrop-filter:blur(20px) saturate(190%);-webkit-backdrop-filter:blur(20px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 22px rgba(0,0,0,.28)}
 #arrow.on{opacity:1}
-#arrow svg{width:24px;height:24px;will-change:transform}
-#arrow path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#arrow b{position:absolute;top:54px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
 body[data-m=view] #arrow,body[data-m=trans] #arrow{display:none}
 </style></head>
 <body data-m="intro">
@@ -111,7 +108,7 @@ body[data-m=view] #arrow,body[data-m=trans] #arrow{display:none}
 <h1>Sphera</h1><p class="tag">Fige ton monde. Entre dedans.</p>
 <div class="steps"><span>① Photographie</span><span>② Fige dans l’espace</span><span>③ Entre en 3D</span></div>
 <button id="start">Ouvrir la caméra</button></section>
-<div id="hud"><div id="pill"><b id="n">0</b> / <span id="tot">30</span></div><div id="hint"></div><div id="ret"></div><div id="arrow"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg><b></b></div><button class="g" id="auto" aria-label="Capture automatique"><i></i><span>Auto</span></button>
+<div id="hud"><div id="pill"><b id="n">0</b> / <span id="tot">30</span></div><div id="hint"></div><div id="ret"></div><div id="arrow"><b></b></div><button class="g" id="auto" aria-label="Capture automatique"><i></i><span>Auto</span></button>
 <div id="bar"><button class="g" id="reset" aria-label="Recommencer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button><button id="shut" aria-label="Photo"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="46"/><circle id="pr" class="pg" cx="50" cy="50" r="46" pathLength="1"/></svg><i></i></button><button class="g" id="go"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>Assembler</span></button></div></div>
 <div id="vig"></div><div id="flash"></div><div id="load"><p id="lt"></p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -138,6 +135,12 @@ const dn=(a,n)=>{const k=document.createElement('canvas');k.width=k.height=n;k.g
 const sp=new Float32Array(2100);for(let i=0;i<700;i++){const u=Math.random()*2-1,a=Math.random()*6.283,r=Math.sqrt(1-u*u),d=28+Math.random()*10;sp.set([r*Math.cos(a)*d,u*d,r*Math.sin(a)*d],i*3)}
 const sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(sp,3));
 const sm=new T.PointsMaterial({color:0xcfe0ff,size:.18,transparent:true,opacity:0,depthWrite:false});scene.add(new T.Points(sg,sm));
+renderer.autoClear=false;
+const aScene=new T.Scene(),aCam=new T.PerspectiveCamera(32,1,.1,50),arrow3=new T.Group(),UP=new T.Vector3(0,1,0),aq=new T.Quaternion(),tq3=new T.Quaternion(),
+ am=new T.MeshStandardMaterial({color:0xf2f6ff,metalness:.35,roughness:.22,emissive:0x1a4a66});let arS3=0;aCam.position.set(0,0,6);
+{const sh=new T.Mesh(new T.CylinderGeometry(.16,.16,.9,40),am),hd=new T.Mesh(new T.ConeGeometry(.46,.9,48),am),cp=new T.Mesh(new T.SphereGeometry(.16,24,16),am);
+ sh.position.y=-.4;hd.position.y=.5;cp.position.y=-.85;arrow3.add(sh,hd,cp);arrow3.scale.setScalar(.001);aScene.add(arrow3,new T.AmbientLight(0xffffff,.6));
+ const dl=new T.DirectionalLight(0xffffff,1.1);dl.position.set(2,3,4);aScene.add(dl);const pl=new T.PointLight(0x7fe3ff,1.4,20);pl.position.set(-3,-2,3);aScene.add(pl)}
 /* UI */
 const hint=t=>{const h=$('#hint');h.classList.remove('hide');h.textContent=t;clearTimeout(hint.t);hint.t=setTimeout(()=>h.classList.add('hide'),5200)};
 async function startCam(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});v.srcObject=stream;await v.play()}catch(e){stream=null;hint('Caméra indisponible : mode démo (glisse pour tourner)')}}
@@ -165,7 +168,7 @@ const TW=80,ds=(a,w,h)=>{const k=document.createElement('canvas');k.width=w;k.he
 function grayOf(c){const th=Math.round(TW*c.height/c.width),d=ds(ds(ds(c,TW*6,th*6),TW*2,th*2),TW,th).getContext('2d').getImageData(0,0,TW,th).data,a=new Float32Array(TW*th);for(let i=0;i<a.length;i++)a[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];return{a,w:TW,h:th}}
 /* recalage en 2 passes : grossier puis fin (yaw, pitch, roll, champ de vision), corrélation normalisée sur les voisines */
 function align(q,g,nbs,fine){
- const GX=16,GY=28,P=[],A=[],tv0=Math.tan(VFe*D2R/2),as=cam.aspect;
+ const GX=fine?12:16,GY=fine?20:28,P=[],A=[],tv0=Math.tan(VFe*D2R/2),as=cam.aspect;
  for(let i=0;i<GX;i++)for(let j=0;j<GY;j++){const u=.06+.88*(i+.5)/GX,v=.06+.88*(j+.5)/GY;P.push((u-.5)*2*as,(.5-v)*2);A.push(bl(g,u,v))}
  const inv=nbs.map(n=>n.q.clone().invert()),qd=new T.Quaternion(),qc=new T.Quaternion(),rel=new T.Quaternion(),M=new T.Matrix4(),e2=new T.Euler();
  const ev=(f,ey,ep,er)=>{const tv=tv0*f;qc.copy(q).multiply(qd.setFromEuler(e2.set(ep,ey,er,'YXZ')));let n=0,sa=0,sb=0,saa=0,sbb=0,sab=0;
@@ -183,10 +186,10 @@ function align(q,g,nbs,fine){
 function refine(){let pass=0,i=0;const fs=[];
  const step=()=>{if(mode!=='trans')return;
   if(i>=shots.length){pass++;i=0;if(fs.length){const m=fs.reduce((a,b)=>a+b,0)/fs.length;VFe=Math.max(54,Math.min(82,2*Math.atan(Math.tan(VFe*D2R/2)*(1+.5*(m-1)))/D2R));fs.length=0}
-   shots.forEach(o=>o.k=Math.tan(VFe*D2R/2)/Math.tan(o.vf*D2R/2));if(pass>=2)return}
+   shots.forEach(o=>o.k=Math.tan(VFe*D2R/2)/Math.tan(o.vf*D2R/2));if(pass>=3)return}
   const o=shots[i++],nb=shots.filter(x=>x!==o&&x.d.angleTo(o.d)<VFe*D2R*.9).sort((a,b)=>a.d.angleTo(o.d)-b.d.angleTo(o.d)).slice(0,5);
   if(nb.length){const al=align(o.q,o.g,nb,1);if(al){o.q.multiply(new T.Quaternion().setFromEuler(new T.Euler(al.p,al.y,al.r,'YXZ')));fs.push(al.f);o.d.set(0,0,-1).applyQuaternion(o.q);o.m.quaternion.copy(o.q)}}
-  setTimeout(step,24)};
+  setTimeout(step,40)};
  setTimeout(step,300)}
 function snap(){
  if(mode!=='cap')return;
@@ -228,7 +231,7 @@ $('#reset').onclick=async()=>{arT=null;arSeen=false;arEl.classList.remove('on');
 const steps=['Alignement des images','Reconstruction sphérique','Immersion'];
 $('#go').onclick=()=>{if(shots.length<2||mode!=='cap')return;
  f0.set(0,0,-1).applyQuaternion(cam.quaternion);targets.forEach(t=>t.g.visible=false);setMode('trans');tS=performance.now();refine();
- steps.forEach((s,i)=>setTimeout(()=>{const e=$('#lt');e.style.opacity=0;setTimeout(()=>{e.textContent=s;e.style.opacity=1},200)},i*2400));};
+ steps.forEach((s,i)=>setTimeout(()=>{const e=$('#lt');e.style.opacity=0;setTimeout(()=>{e.textContent=s;e.style.opacity=1},200)},i*2900));};
 /* contrôle tactile / souris */
 const gl=$('#gl');
 gl.addEventListener('pointerdown',e=>{dr=1;vx=vy=0;lx=e.clientX;ly=e.clientY;idle=0});
@@ -245,7 +248,7 @@ function tick(){requestAnimationFrame(tick);
  offQ.setFromEuler(eu.set(pitch,yaw,0,'YXZ'));
  const devFull=offQ.clone().multiply(devQ);
  if(mode==='trans'){
-  const p=Math.min(1,(performance.now()-tS)/7400);tp=p;
+  const p=Math.min(1,(performance.now()-tS)/9000);tp=p;
   const D=11*(ss(0,.34,p)-ss(.6,1,p));
   const spin=Math.PI*1.7*ss(.1,.9,p);
   const dir=f0.clone().negate().applyAxisAngle(new T.Vector3(0,1,0),spin);
@@ -264,19 +267,19 @@ function tick(){requestAnimationFrame(tick);
   const sp=F.angleTo(pf)/Math.max(dt,.001);pf.copy(F);let hit=null;
   {let bt=null,bd=9;targets.forEach(t=>{if(!t.done){const a=t.d.angleTo(F);if(a<bd){bd=a;bt=t}}});
    if(arT&&!arT.done&&bt!==arT&&arT.d.angleTo(F)-bd<.15){bt=arT;bd=arT.d.angleTo(F)}arT=bt;
-   const on=shots.length>=4&&!!bt&&bd>.28;arEl.classList.toggle('on',on);
-   if(bt&&shots.length>=4){if(on&&!arSeen){arSeen=true;hint('Suis la flèche : elle te guide vers le prochain cercle')}
-    const l=bt.d.clone().applyQuaternion(qinv.copy(cam.quaternion).invert());if(Math.hypot(l.x,l.y)>.02){arX=l.x;arY=l.y}
-    let df=Math.atan2(arX,arY)-arA;df=Math.atan2(Math.sin(df),Math.cos(df));const k=Math.min(1,dt*16);arA+=df*k;
-    const rr=Math.min(innerWidth,innerHeight)*(.17+.2*ss(.28,1.3,bd)),tx=Math.sin(arA)*rr,ty=-Math.cos(arA)*rr;
-    arPX+=(tx-arPX)*k;arPY+=(ty-arPY)*k;arEl.style.transform="translate("+arPX+"px,"+arPY+"px)";arS.style.transform="rotate("+arA+"rad)";
-    arEl.style.setProperty('--h',(1-ss(.28,1.2,bd)).toFixed(3));arD.textContent=Math.round(bd/D2R)+"°";
+   const on=shots.length>=4&&!!bt&&bd>.28;arEl.classList.toggle('on',on);arS3+=((on?1:0)-arS3)*Math.min(1,dt*7);
+   if(bt&&shots.length>=4){if(on&&!arSeen){arSeen=true;hint('Suis la flèche 3D : elle te guide vers le prochain cercle')}
+    const l=bt.d.clone().applyQuaternion(qinv.copy(cam.quaternion).invert()).normalize(),h=1-ss(.28,1.2,bd);
+    tq3.setFromUnitVectors(UP,l);aq.slerp(tq3,1-Math.exp(-dt*14));arrow3.quaternion.copy(aq);arrow3.position.copy(l).multiplyScalar(.05*Math.sin(now*4));
+    arrow3.scale.setScalar(.001+arS3*(.92+.08*Math.sin(now*3)));am.emissive.setRGB(.1+.15*h,.3+.45*h,.4+.5*h);
+    arD.textContent=Math.round(bd/D2R)+"°";
     if(bd<.28&&arLk!==bt){arLk=bt;navigator.vibrate&&navigator.vibrate(10)}}}
   targets.forEach((t,i)=>{if(t.done){if(t.g.visible){const k=Math.min(1,(now-t.fade)/.5);t.g.scale.setScalar(1+.9*eo(k));t.m.opacity=1-k;t.m2.opacity=.1*(1-k);if(k>=1)t.g.visible=false}return}const a=t.d.angleTo(F);
    t.m.opacity=lerp(t.m.opacity,a<.5?1:.5,.15);t.m2.opacity=lerp(t.m2.opacity,a<.3?.26:.08,.15);t.g.scale.setScalar(1+.05*Math.sin(now*3+i));t.m.color.setHex(a<.12?0x9fe9ff:0xffffff);
    if(a<.1)hit=t});
   retEl.classList.toggle('lock',!!hit&&auto);retEl.style.setProperty('--d',Math.min(1,dwell/.8));if(auto&&hit&&sp<.3){dwell+=dt;hit.g.scale.setScalar(1-eo(Math.min(1,dwell/.8))*.45);hit.m2.opacity=.1+dwell*.4;if(dwell>.8)snap()}else dwell=0}
  for(let i=ripples.length-1;i>=0;i--){const q=ripples[i],k=(now-q.b)/1.2;if(k>=1){scene.remove(q.r);ripples.splice(i,1);continue}if(k<0){q.m.opacity=0;continue}q.r.scale.setScalar(1+(q.dl?2:3.2)*eo(k));q.m.opacity=(q.dl?.3:.7)*Math.pow(1-k,1.6)}
- renderer.render(scene,cam)}
+ renderer.clear();renderer.render(scene,cam);
+ if(mode==='cap'&&arS3>.02){const S=130,x=(innerWidth-S)/2,y=innerHeight-118-S;renderer.setScissorTest(true);renderer.setViewport(x,y,S,S);renderer.setScissor(x,y,S,S);renderer.clearDepth();renderer.render(aScene,aCam);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight)}}
 tick();
 </script></body></html>
