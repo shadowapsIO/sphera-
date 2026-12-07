@@ -98,6 +98,12 @@ h1{font-weight:600;letter-spacing:-.03em;font-size:clamp(56px,17vw,120px);backgr
 body[data-m=view] #auto,body[data-m=trans] #auto{display:none}
 #vig{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 1.8s;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(3,4,12,.55))}
 body[data-m=view] #vig{opacity:1}
+#arrow{position:absolute;top:calc(env(safe-area-inset-top,0px) + 112px);left:50%;width:46px;height:46px;margin-left:-23px;border-radius:50%;display:grid;place-items:center;opacity:0;transform:scale(.7);transition:opacity .6s var(--sm),transform .7s var(--sp);background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.06));backdrop-filter:blur(22px) saturate(190%);-webkit-backdrop-filter:blur(22px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 18px rgba(255,255,255,.06),0 8px 30px rgba(0,0,0,.28),0 0 24px rgba(120,220,255,.28)}
+#arrow.on{opacity:1;transform:scale(1)}
+#arrow svg{width:24px;height:24px;will-change:transform}
+#arrow path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.5s var(--sm) infinite}
+@keyframes nudge{50%{transform:translateY(-2.5px);opacity:.75}}
+body[data-m=view] #arrow,body[data-m=trans] #arrow{display:none}
 </style></head>
 <body data-m="intro">
 <div id="bg"></div><video id="v" playsinline muted autoplay></video><canvas id="gl"></canvas>
@@ -105,13 +111,13 @@ body[data-m=view] #vig{opacity:1}
 <h1>Sphera</h1><p class="tag">Fige ton monde. Entre dedans.</p>
 <div class="steps"><span>① Photographie</span><span>② Fige dans l’espace</span><span>③ Entre en 3D</span></div>
 <button id="start">Ouvrir la caméra</button></section>
-<div id="hud"><div id="pill"><b id="n">0</b> / <span id="tot">30</span></div><div id="hint"></div><div id="ret"></div><button class="g" id="auto" aria-label="Capture automatique"><i></i><span>Auto</span></button>
+<div id="hud"><div id="pill"><b id="n">0</b> / <span id="tot">30</span></div><div id="hint"></div><div id="ret"></div><div id="arrow"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></div><button class="g" id="auto" aria-label="Capture automatique"><i></i><span>Auto</span></button>
 <div id="bar"><button class="g" id="reset" aria-label="Recommencer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button><button id="shut" aria-label="Photo"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="46"/><circle id="pr" class="pg" cx="50" cy="50" r="46" pathLength="1"/></svg><i></i></button><button class="g" id="go"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>Assembler</span></button></div></div>
 <div id="vig"></div><div id="flash"></div><div id="load"><p id="lt"></p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),T=THREE,R=4,D2R=Math.PI/180,VF=+new URLSearchParams(location.search).get("fov")||66;
-let tp=0,mode='intro',stream=null,hasGyro=false,yaw=0,pitch=0,fovT=76,dwell=0,tS=0,idle=1,dr=0,lx=0,ly=0,auto=true,tol=.3,vx=0,vy=0,gsum=null,gn=0,VFe=VF;
+let tp=0,mode='intro',stream=null,hasGyro=false,yaw=0,pitch=0,fovT=76,dwell=0,tS=0,idle=1,dr=0,lx=0,ly=0,auto=true,tol=.3,vx=0,vy=0,gsum=null,gn=0,VFe=VF,arA=0,arT=null,arSeen=false,arX=0,arY=1;const arEl=document.getElementById("arrow"),arS=arEl.firstChild,qinv=new THREE.Quaternion();
 const retEl=$('#ret'),v=$('#v'),shots=[],targets=[],f0=new T.Vector3(),pf=new T.Vector3(0,0,-1),F=new T.Vector3();
 const renderer=new T.WebGLRenderer({canvas:$('#gl'),alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(VF,1,.1,100);
@@ -154,26 +160,26 @@ function makeTargets(f){
   g.position.copy(d).multiplyScalar(R*.96);g.lookAt(0,0,0);g.renderOrder=999;scene.add(g);targets.push({g,m,m2,d,done:false,fade:0})}})}
 const lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},eo=x=>1-Math.pow(1-x,3),ei=x=>x*x*x;
 /* capture : la photo est collée dans l’espace là où tu visais */
-const TW=64,ds=(a,w,h)=>{const k=document.createElement('canvas');k.width=w;k.height=h;k.getContext('2d').drawImage(a,0,0,w,h);return k},
+const TW=80,ds=(a,w,h)=>{const k=document.createElement('canvas');k.width=w;k.height=h;k.getContext('2d').drawImage(a,0,0,w,h);return k},
  bl=(g,u,v)=>{const x=u*(g.w-1),y=v*(g.h-1),i=x|0,j=y|0,fx=x-i,fy=y-j,a=g.a,w=g.w,k=j*w+i;return(a[k]*(1-fx)+a[k+1]*fx)*(1-fy)+(a[k+w]*(1-fx)+a[k+w+1]*fx)*fy};
 function grayOf(c){const th=Math.round(TW*c.height/c.width),d=ds(ds(ds(c,TW*6,th*6),TW*2,th*2),TW,th).getContext('2d').getImageData(0,0,TW,th).data,a=new Float32Array(TW*th);for(let i=0;i<a.length;i++)a[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];return{a,w:TW,h:th}}
-/* cherche le petit décalage (yaw/pitch) + le vrai champ de vision qui superposent au mieux la nouvelle photo sur ses voisines (corrélation normalisée) */
+/* recalage en 2 passes : grossier puis fin (yaw, pitch, roll, champ de vision), corrélation normalisée sur les voisines */
 function align(q,g,nbs){
- const GX=14,GY=24,P=[],A=[],tv0=Math.tan(VFe*D2R/2),as=cam.aspect;
+ const GX=16,GY=28,P=[],A=[],tv0=Math.tan(VFe*D2R/2),as=cam.aspect;
  for(let i=0;i<GX;i++)for(let j=0;j<GY;j++){const u=.06+.88*(i+.5)/GX,v=.06+.88*(j+.5)/GY;P.push((u-.5)*2*as,(.5-v)*2);A.push(bl(g,u,v))}
  const inv=nbs.map(n=>n.q.clone().invert()),qd=new T.Quaternion(),qc=new T.Quaternion(),rel=new T.Quaternion(),M=new T.Matrix4(),e2=new T.Euler();
- let best={s:-9},zero=-9;
- for(const f of[.94,.97,1,1.03,1.06])for(let dy=-7;dy<=7;dy++)for(let dp=-3;dp<=3;dp++){
-  const ey=dy*.0075,ep=dp*.0075,tv=tv0*f;qc.copy(q).multiply(qd.setFromEuler(e2.set(ep,ey,0,'YXZ')));
-  let n=0,sa=0,sb=0,saa=0,sbb=0,sab=0;
+ const ev=(f,ey,ep,er)=>{const tv=tv0*f;qc.copy(q).multiply(qd.setFromEuler(e2.set(ep,ey,er,'YXZ')));let n=0,sa=0,sb=0,saa=0,sbb=0,sab=0;
   nbs.forEach((nb,k)=>{const e=M.makeRotationFromQuaternion(rel.copy(inv[k]).multiply(qc)).elements;
    for(let i=0;i<A.length;i++){const x=P[2*i]*tv,y=P[2*i+1]*tv,z=e[2]*x+e[6]*y-e[10];if(z>-.05)continue;
     const iz=-1/z,u=.5+(e[0]*x+e[4]*y-e[8])*iz/(2*tv*as),v=.5-(e[1]*x+e[5]*y-e[9])*iz/(2*tv);
     if(u<.03||u>.97||v<.03||v>.97)continue;const a=A[i],b=bl(nb.g,u,v);n++;sa+=a;sb+=b;saa+=a*a;sbb+=b*b;sab+=a*b}});
-  if(n<50)continue;const d=(n*saa-sa*sa)*(n*sbb-sb*sb);if(d<=0)continue;
-  const sc=(n*sab-sa*sb)/Math.sqrt(d)-.004*(Math.abs(dy)+Math.abs(dp))-.5*Math.abs(f-1);
-  if(f===1&&!dy&&!dp)zero=sc;if(sc>best.s)best={s:sc,y:ey,p:ep,f}}
- return best.s>.4&&best.s>zero+.04?best:null}
+  if(n<60)return-9;const d=(n*saa-sa*sa)*(n*sbb-sb*sb);if(d<=0)return-9;
+  return(n*sab-sa*sb)/Math.sqrt(d)-.53*(Math.abs(ey)+Math.abs(ep))-.5*Math.abs(f-1)-.3*Math.abs(er)};
+ const z=ev(1,0,0,0);let b={s:-9,y:0,p:0,r:0,f:1};
+ for(const f of[.94,.97,1,1.03,1.06])for(let dy=-7;dy<=7;dy++)for(let dp=-3;dp<=3;dp++){const y=dy*.0075,p=dp*.0075,s=ev(f,y,p,0);if(s>b.s)b={s,y,p,r:0,f}}
+ const c=b;for(const df of[-.015,0,.015])for(let dy=-2;dy<=2;dy++)for(let dp=-2;dp<=2;dp++)for(let dr=-2;dr<=2;dr++){
+  const f=c.f+df,y=c.y+dy*.0025,p=c.p+dp*.0025,r=dr*.006,s=ev(f,y,p,r);if(s>b.s)b={s,y,p,r,f}}
+ return b.s>.4&&b.s>z+.04?b:null}
 function snap(){
  if(mode!=='cap')return;
  const h=Math.min(1100,Math.round(innerHeight*Math.min(devicePixelRatio,2))),w=Math.round(h*innerWidth/innerHeight),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
@@ -182,9 +188,9 @@ function snap(){
  else{const hu=(Math.atan2(F.x,-F.z)/D2R+360)%360,g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,`hsl(${hu},75%,${55+F.y*25}%)`);g.addColorStop(1,`hsl(${hu+70},70%,22%)`);x.fillStyle=g;x.fillRect(0,0,w,h);
   x.strokeStyle='rgba(255,255,255,.35)';for(let i=0;i<w;i+=45){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}for(let i=0;i<h;i+=45){x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke()}
   x.fillStyle='#fff';x.font='bold 60px sans-serif';x.textAlign='center';x.fillText(shots.length+1,w/2,h/2)}
- const gy=grayOf(c),nbs=shots.filter(o=>o.d.angleTo(F)<VFe*D2R*.9).sort((a,b)=>a.d.angleTo(F)-b.d.angleTo(F)).slice(0,6),
+ const gy=grayOf(c),nbs=shots.filter(o=>o.d.angleTo(F)<VFe*D2R*.9).sort((a,b)=>a.d.angleTo(F)-b.d.angleTo(F)).slice(0,5),
  al=nbs.length?align(qs,gy,nbs):null;
- if(al){qs.multiply(new T.Quaternion().setFromEuler(new T.Euler(al.p,al.y,0,'YXZ')));VFe=Math.max(54,Math.min(82,2*Math.atan(Math.tan(VFe*D2R/2)*(1+.6*(al.f-1)))/D2R));F.set(0,0,-1).applyQuaternion(qs)}
+ if(al){qs.multiply(new T.Quaternion().setFromEuler(new T.Euler(al.p,al.y,al.r,'YXZ')));VFe=Math.max(54,Math.min(82,2*Math.atan(Math.tan(VFe*D2R/2)*(1+.6*(al.f-1)))/D2R));F.set(0,0,-1).applyQuaternion(qs)}
  const th=dn(dn(dn(c,256),64),16),dd=th.getContext('2d').getImageData(0,0,16,16).data,mm=[0,0,0];
  for(let i=0;i<1024;i+=4){mm[0]+=dd[i];mm[1]+=dd[i+1];mm[2]+=dd[i+2]}
  const gk=gsum?mm.map((q,i)=>Math.min(1.18,Math.max(.85,1+.7*(gsum[i]/gn/(q||1)-1)))):[1,1,1];
@@ -208,7 +214,7 @@ const ripples=[];
 function ripple(d){const m=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthTest:false,side:T.DoubleSide}),r=new T.Mesh(new T.RingGeometry(.9,.94,64),m);r.position.copy(d).multiplyScalar(R*.95);r.lookAt(0,0,0);r.renderOrder=998;scene.add(r);ripples.push({r,m,b:performance.now()/1000,dl:0});const r2=r.clone(),m2=m.clone();r2.material=m2;m2.opacity=0;scene.add(r2);ripples.push({r:r2,m:m2,b:performance.now()/1000+.14,dl:1});const s=$('#shut');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
 $('#shut').onclick=snap;
 $('#auto').onclick=()=>{auto=!auto;dwell=0;$('#auto').classList.toggle('off',!auto);$('#auto span').textContent=auto?'Auto':'Manuel';hint(auto?'Capture automatique activée':'Capture manuelle : appuie sur le bouton blanc quand tu es aligné')};
-$('#reset').onclick=async()=>{shots.forEach(s=>{scene.remove(s.m);s.m.material.map.dispose();s.h.map.dispose();s.m.material.dispose()});shots.length=0;targets.forEach(t=>scene.remove(t.g));targets.length=0;
+$('#reset').onclick=async()=>{arT=null;arSeen=false;arEl.classList.remove('on');shots.forEach(s=>{scene.remove(s.m);s.m.material.map.dispose();s.h.map.dispose();s.m.material.dispose()});shots.length=0;targets.forEach(t=>scene.remove(t.g));targets.length=0;
  yaw=pitch=0;cam.fov=VF;setMode('cap');if(!stream)await startCam();upd();hint('On repart : vise ton point de départ')};
 /* transformation 3D */
 const steps=['Alignement des images','Reconstruction sphérique','Immersion'];
@@ -248,6 +254,12 @@ function tick(){requestAnimationFrame(tick);
  if(mode==='cap'&&targets.length){
   F.set(0,0,-1).applyQuaternion(cam.quaternion);
   const sp=F.angleTo(pf)/Math.max(dt,.001);pf.copy(F);let hit=null;
+  {let bt=null,bd=9;targets.forEach(t=>{if(!t.done){const a=t.d.angleTo(F);if(a<bd){bd=a;bt=t}}});
+   if(arT&&!arT.done&&bt!==arT&&arT.d.angleTo(F)-bd<.15){bt=arT;bd=arT.d.angleTo(F)}arT=bt;
+   const on=shots.length>=4&&!!bt&&bd>.3;arEl.classList.toggle('on',on);
+   if(on){if(!arSeen){arSeen=true;hint('Suis la flèche : elle te guide vers le prochain cercle')}
+    const l=bt.d.clone().applyQuaternion(qinv.copy(cam.quaternion).invert());if(Math.hypot(l.x,l.y)>.02){arX=l.x;arY=l.y}
+    let df=Math.atan2(arX,arY)-arA;df=Math.atan2(Math.sin(df),Math.cos(df));arA+=df*Math.min(1,dt*9);arS.style.transform="rotate("+arA+"rad)"}}
   targets.forEach((t,i)=>{if(t.done){if(t.g.visible){const k=Math.min(1,(now-t.fade)/.5);t.g.scale.setScalar(1+.9*eo(k));t.m.opacity=1-k;t.m2.opacity=.1*(1-k);if(k>=1)t.g.visible=false}return}const a=t.d.angleTo(F);
    t.m.opacity=lerp(t.m.opacity,a<.5?1:.5,.15);t.m2.opacity=lerp(t.m2.opacity,a<.3?.26:.08,.15);t.g.scale.setScalar(1+.05*Math.sin(now*3+i));t.m.color.setHex(a<.12?0x9fe9ff:0xffffff);
    if(a<.1)hit=t});
