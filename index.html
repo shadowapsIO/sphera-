@@ -98,11 +98,11 @@ h1{font-weight:600;letter-spacing:-.03em;font-size:clamp(56px,17vw,120px);backgr
 body[data-m=view] #auto,body[data-m=trans] #auto{display:none}
 #vig{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 1.8s;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(3,4,12,.55))}
 body[data-m=view] #vig{opacity:1}
-#arrow{position:absolute;top:calc(env(safe-area-inset-top,0px) + 112px);left:50%;width:46px;height:46px;margin-left:-23px;border-radius:50%;display:grid;place-items:center;opacity:0;transform:scale(.7);transition:opacity .6s var(--sm),transform .7s var(--sp);background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.06));backdrop-filter:blur(22px) saturate(190%);-webkit-backdrop-filter:blur(22px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 18px rgba(255,255,255,.06),0 8px 30px rgba(0,0,0,.28),0 0 24px rgba(120,220,255,.28)}
-#arrow.on{opacity:1;transform:scale(1)}
+#arrow{--h:0;position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;display:grid;place-items:center;opacity:0;transition:opacity .45s var(--sm);will-change:transform;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.07));backdrop-filter:blur(22px) saturate(190%);-webkit-backdrop-filter:blur(22px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 16px rgba(255,255,255,.08),0 8px 26px rgba(0,0,0,.3),0 0 calc(8px + 30px*var(--h)) rgba(120,225,255,calc(.12 + .65*var(--h)))}
+#arrow.on{opacity:1}
 #arrow svg{width:24px;height:24px;will-change:transform}
-#arrow path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.5s var(--sm) infinite}
-@keyframes nudge{50%{transform:translateY(-2.5px);opacity:.75}}
+#arrow path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#arrow b{position:absolute;top:54px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
 body[data-m=view] #arrow,body[data-m=trans] #arrow{display:none}
 </style></head>
 <body data-m="intro">
@@ -111,13 +111,13 @@ body[data-m=view] #arrow,body[data-m=trans] #arrow{display:none}
 <h1>Sphera</h1><p class="tag">Fige ton monde. Entre dedans.</p>
 <div class="steps"><span>① Photographie</span><span>② Fige dans l’espace</span><span>③ Entre en 3D</span></div>
 <button id="start">Ouvrir la caméra</button></section>
-<div id="hud"><div id="pill"><b id="n">0</b> / <span id="tot">30</span></div><div id="hint"></div><div id="ret"></div><div id="arrow"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></div><button class="g" id="auto" aria-label="Capture automatique"><i></i><span>Auto</span></button>
+<div id="hud"><div id="pill"><b id="n">0</b> / <span id="tot">30</span></div><div id="hint"></div><div id="ret"></div><div id="arrow"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg><b></b></div><button class="g" id="auto" aria-label="Capture automatique"><i></i><span>Auto</span></button>
 <div id="bar"><button class="g" id="reset" aria-label="Recommencer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button><button id="shut" aria-label="Photo"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="46"/><circle id="pr" class="pg" cx="50" cy="50" r="46" pathLength="1"/></svg><i></i></button><button class="g" id="go"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>Assembler</span></button></div></div>
 <div id="vig"></div><div id="flash"></div><div id="load"><p id="lt"></p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),T=THREE,R=4,D2R=Math.PI/180,VF=+new URLSearchParams(location.search).get("fov")||66;
-let tp=0,mode='intro',stream=null,hasGyro=false,yaw=0,pitch=0,fovT=76,dwell=0,tS=0,idle=1,dr=0,lx=0,ly=0,auto=true,tol=.3,vx=0,vy=0,gsum=null,gn=0,VFe=VF,arA=0,arT=null,arSeen=false,arX=0,arY=1;const arEl=document.getElementById("arrow"),arS=arEl.firstChild,qinv=new THREE.Quaternion();
+let tp=0,mode='intro',stream=null,hasGyro=false,yaw=0,pitch=0,fovT=76,dwell=0,tS=0,idle=1,dr=0,lx=0,ly=0,auto=true,tol=.3,vx=0,vy=0,gsum=null,gn=0,VFe=VF,arA=0,arT=null,arSeen=false,arX=0,arY=1,arPX=0,arPY=0,arLk=null;const arEl=document.getElementById("arrow"),arD=document.querySelector("#arrow b"),arS=arEl.firstChild,qinv=new THREE.Quaternion();
 const retEl=$('#ret'),v=$('#v'),shots=[],targets=[],f0=new T.Vector3(),pf=new T.Vector3(0,0,-1),F=new T.Vector3();
 const renderer=new T.WebGLRenderer({canvas:$('#gl'),alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(VF,1,.1,100);
@@ -164,7 +164,7 @@ const TW=80,ds=(a,w,h)=>{const k=document.createElement('canvas');k.width=w;k.he
  bl=(g,u,v)=>{const x=u*(g.w-1),y=v*(g.h-1),i=x|0,j=y|0,fx=x-i,fy=y-j,a=g.a,w=g.w,k=j*w+i;return(a[k]*(1-fx)+a[k+1]*fx)*(1-fy)+(a[k+w]*(1-fx)+a[k+w+1]*fx)*fy};
 function grayOf(c){const th=Math.round(TW*c.height/c.width),d=ds(ds(ds(c,TW*6,th*6),TW*2,th*2),TW,th).getContext('2d').getImageData(0,0,TW,th).data,a=new Float32Array(TW*th);for(let i=0;i<a.length;i++)a[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];return{a,w:TW,h:th}}
 /* recalage en 2 passes : grossier puis fin (yaw, pitch, roll, champ de vision), corrélation normalisée sur les voisines */
-function align(q,g,nbs){
+function align(q,g,nbs,fine){
  const GX=16,GY=28,P=[],A=[],tv0=Math.tan(VFe*D2R/2),as=cam.aspect;
  for(let i=0;i<GX;i++)for(let j=0;j<GY;j++){const u=.06+.88*(i+.5)/GX,v=.06+.88*(j+.5)/GY;P.push((u-.5)*2*as,(.5-v)*2);A.push(bl(g,u,v))}
  const inv=nbs.map(n=>n.q.clone().invert()),qd=new T.Quaternion(),qc=new T.Quaternion(),rel=new T.Quaternion(),M=new T.Matrix4(),e2=new T.Euler();
@@ -175,11 +175,19 @@ function align(q,g,nbs){
     if(u<.03||u>.97||v<.03||v>.97)continue;const a=A[i],b=bl(nb.g,u,v);n++;sa+=a;sb+=b;saa+=a*a;sbb+=b*b;sab+=a*b}});
   if(n<60)return-9;const d=(n*saa-sa*sa)*(n*sbb-sb*sb);if(d<=0)return-9;
   return(n*sab-sa*sb)/Math.sqrt(d)-.53*(Math.abs(ey)+Math.abs(ep))-.5*Math.abs(f-1)-.3*Math.abs(er)};
- const z=ev(1,0,0,0);let b={s:-9,y:0,p:0,r:0,f:1};
- for(const f of[.94,.97,1,1.03,1.06])for(let dy=-7;dy<=7;dy++)for(let dp=-3;dp<=3;dp++){const y=dy*.0075,p=dp*.0075,s=ev(f,y,p,0);if(s>b.s)b={s,y,p,r:0,f}}
+ const z=ev(1,0,0,0);let b={s:fine?z:-9,y:0,p:0,r:0,f:1};
+ if(!fine)for(const f of[.94,.97,1,1.03,1.06])for(let dy=-7;dy<=7;dy++)for(let dp=-3;dp<=3;dp++){const y=dy*.0075,p=dp*.0075,s=ev(f,y,p,0);if(s>b.s)b={s,y,p,r:0,f}}
  const c=b;for(const df of[-.015,0,.015])for(let dy=-2;dy<=2;dy++)for(let dp=-2;dp<=2;dp++)for(let dr=-2;dr<=2;dr++){
   const f=c.f+df,y=c.y+dy*.0025,p=c.p+dp*.0025,r=dr*.006,s=ev(f,y,p,r);if(s>b.s)b={s,y,p,r,f}}
- return b.s>.4&&b.s>z+.04?b:null}
+ return b.s>.4&&b.s>z+(fine?.012:.04)?b:null}
+function refine(){let pass=0,i=0;const fs=[];
+ const step=()=>{if(mode!=='trans')return;
+  if(i>=shots.length){pass++;i=0;if(fs.length){const m=fs.reduce((a,b)=>a+b,0)/fs.length;VFe=Math.max(54,Math.min(82,2*Math.atan(Math.tan(VFe*D2R/2)*(1+.5*(m-1)))/D2R));fs.length=0}
+   shots.forEach(o=>o.k=Math.tan(VFe*D2R/2)/Math.tan(o.vf*D2R/2));if(pass>=2)return}
+  const o=shots[i++],nb=shots.filter(x=>x!==o&&x.d.angleTo(o.d)<VFe*D2R*.9).sort((a,b)=>a.d.angleTo(o.d)-b.d.angleTo(o.d)).slice(0,5);
+  if(nb.length){const al=align(o.q,o.g,nb,1);if(al){o.q.multiply(new T.Quaternion().setFromEuler(new T.Euler(al.p,al.y,al.r,'YXZ')));fs.push(al.f);o.d.set(0,0,-1).applyQuaternion(o.q);o.m.quaternion.copy(o.q)}}
+  setTimeout(step,24)};
+ setTimeout(step,300)}
 function snap(){
  if(mode!=='cap')return;
  const h=Math.min(1100,Math.round(innerHeight*Math.min(devicePixelRatio,2))),w=Math.round(h*innerWidth/innerHeight),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
@@ -204,7 +212,7 @@ function snap(){
  const ht=new T.CanvasTexture(th);ht.generateMipmaps=false;ht.minFilter=T.LinearFilter;
  const hm=new T.MeshBasicMaterial({map:ht,alphaMap:haloA,transparent:true,opacity:0,depthWrite:false,depthTest:false,side:T.DoubleSide}),
   hh=new T.Mesh(new T.PlaneGeometry(ph*cam.aspect*2.2,ph*2.2),hm);hm.color.setRGB(gk[0],gk[1],gk[2]);hh.position.z=-.5;hh.renderOrder=-1000+shots.length;m.add(hh);scene.add(m);
- shots.push({m,h:hm,q:qs.clone(),g:gy,born:performance.now()/1000,d:F.clone()});
+ shots.push({m,h:hm,q:qs.clone(),g:gy,vf:VFe,born:performance.now()/1000,d:F.clone()});
  if(!targets.length)makeTargets(F);
  let left=0;targets.forEach(t=>{if(!t.done&&t.d.angleTo(F)<tol)t.done=true;if(!t.done)left++});
  targets.forEach(t=>{if(t.done&&!t.fade)t.fade=performance.now()/1000});ripple(F);dwell=0;
@@ -219,7 +227,7 @@ $('#reset').onclick=async()=>{arT=null;arSeen=false;arEl.classList.remove('on');
 /* transformation 3D */
 const steps=['Alignement des images','Reconstruction sphérique','Immersion'];
 $('#go').onclick=()=>{if(shots.length<2||mode!=='cap')return;
- f0.set(0,0,-1).applyQuaternion(cam.quaternion);targets.forEach(t=>t.g.visible=false);setMode('trans');tS=performance.now();
+ f0.set(0,0,-1).applyQuaternion(cam.quaternion);targets.forEach(t=>t.g.visible=false);setMode('trans');tS=performance.now();refine();
  steps.forEach((s,i)=>setTimeout(()=>{const e=$('#lt');e.style.opacity=0;setTimeout(()=>{e.textContent=s;e.style.opacity=1},200)},i*2400));};
 /* contrôle tactile / souris */
 const gl=$('#gl');
@@ -250,16 +258,20 @@ function tick(){requestAnimationFrame(tick);
  cam.updateProjectionMatrix();
  sm.opacity=lerp(sm.opacity,(mode==='trans'||mode==='view')?.9:0,.04);
  shots.forEach((s,i)=>{const a=Math.min(1,(now-s.born)/.7),e=eo(a);s.m.material.opacity=e;s.h.opacity=e*.7;
-  const o=i/shots.length*.15,b=mode==='trans'?ss(.03+o,.3+o,tp)-ss(.58+o,.88,tp):0;s.m.position.copy(s.d).multiplyScalar(R*(1+.3*b));s.m.scale.setScalar(1+.07*(1-e)+.06*b)});
+  const o=i/shots.length*.15,b=mode==='trans'?ss(.03+o,.3+o,tp)-ss(.58+o,.88,tp):0;s.m.position.copy(s.d).multiplyScalar(R*(1+.3*b));s.m.scale.setScalar((s.k||1)*(1+.07*(1-e)+.06*b))});
  if(mode==='cap'&&targets.length){
   F.set(0,0,-1).applyQuaternion(cam.quaternion);
   const sp=F.angleTo(pf)/Math.max(dt,.001);pf.copy(F);let hit=null;
   {let bt=null,bd=9;targets.forEach(t=>{if(!t.done){const a=t.d.angleTo(F);if(a<bd){bd=a;bt=t}}});
    if(arT&&!arT.done&&bt!==arT&&arT.d.angleTo(F)-bd<.15){bt=arT;bd=arT.d.angleTo(F)}arT=bt;
-   const on=shots.length>=4&&!!bt&&bd>.3;arEl.classList.toggle('on',on);
-   if(on){if(!arSeen){arSeen=true;hint('Suis la flèche : elle te guide vers le prochain cercle')}
+   const on=shots.length>=4&&!!bt&&bd>.28;arEl.classList.toggle('on',on);
+   if(bt&&shots.length>=4){if(on&&!arSeen){arSeen=true;hint('Suis la flèche : elle te guide vers le prochain cercle')}
     const l=bt.d.clone().applyQuaternion(qinv.copy(cam.quaternion).invert());if(Math.hypot(l.x,l.y)>.02){arX=l.x;arY=l.y}
-    let df=Math.atan2(arX,arY)-arA;df=Math.atan2(Math.sin(df),Math.cos(df));arA+=df*Math.min(1,dt*9);arS.style.transform="rotate("+arA+"rad)"}}
+    let df=Math.atan2(arX,arY)-arA;df=Math.atan2(Math.sin(df),Math.cos(df));const k=Math.min(1,dt*16);arA+=df*k;
+    const rr=Math.min(innerWidth,innerHeight)*(.17+.2*ss(.28,1.3,bd)),tx=Math.sin(arA)*rr,ty=-Math.cos(arA)*rr;
+    arPX+=(tx-arPX)*k;arPY+=(ty-arPY)*k;arEl.style.transform="translate("+arPX+"px,"+arPY+"px)";arS.style.transform="rotate("+arA+"rad)";
+    arEl.style.setProperty('--h',(1-ss(.28,1.2,bd)).toFixed(3));arD.textContent=Math.round(bd/D2R)+"°";
+    if(bd<.28&&arLk!==bt){arLk=bt;navigator.vibrate&&navigator.vibrate(10)}}}
   targets.forEach((t,i)=>{if(t.done){if(t.g.visible){const k=Math.min(1,(now-t.fade)/.5);t.g.scale.setScalar(1+.9*eo(k));t.m.opacity=1-k;t.m2.opacity=.1*(1-k);if(k>=1)t.g.visible=false}return}const a=t.d.angleTo(F);
    t.m.opacity=lerp(t.m.opacity,a<.5?1:.5,.15);t.m2.opacity=lerp(t.m2.opacity,a<.3?.26:.08,.15);t.g.scale.setScalar(1+.05*Math.sin(now*3+i));t.m.color.setHex(a<.12?0x9fe9ff:0xffffff);
    if(a<.1)hit=t});
