@@ -25,11 +25,14 @@ h1{position:relative;margin:0;font-size:clamp(48px,15vw,120px);letter-spacing:.1
 .tag{position:relative;margin:0;color:var(--mut);font-size:clamp(15px,3.6vw,22px);animation:rise 1.4s .25s cubic-bezier(.2,.8,.2,1) both}
 .steps{position:relative;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .steps span{padding:9px 16px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.07);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:14px;animation:rise 1.2s both}
-.steps span:nth-child(1){animation-delay:.5s}.steps span:nth-child(2){animation-delay:.65s}.steps span:nth-child(3){animation-delay:.8s}
+.steps span:nth-child(1){animation-delay:.5s}
+.steps span:nth-child(2){animation-delay:.65s}
+.steps span:nth-child(3){animation-delay:.8s}
 button{font:inherit;color:inherit;cursor:pointer;border:0}
 #start{position:relative;overflow:hidden;padding:18px 44px;border-radius:99px;font-weight:700;font-size:18px;letter-spacing:.04em;color:#07081a;background:linear-gradient(100deg,var(--c),var(--a),var(--b));box-shadow:0 0 50px rgba(124,140,255,.6);animation:rise 1.2s 1s both,pul 2.4s 2.2s ease-in-out infinite}
 #start::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.7),transparent 70%);transform:translateX(-120%);animation:sw 3s 2s infinite}
-@keyframes sw{to{transform:translateX(120%)}}@keyframes pul{50%{transform:scale(1.06)}}
+@keyframes sw{to{transform:translateX(120%)}}
+@keyframes pul{50%{transform:scale(1.06)}}
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none}
 body[data-m=cap] #hud,body[data-m=view] #hud,body[data-m=trans] #hud{display:block}
 #pill{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:99px;font-size:15px;background:rgba(10,12,30,.45);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
@@ -38,7 +41,8 @@ body[data-m=cap] #hud,body[data-m=view] #hud,body[data-m=trans] #hud{display:blo
 #hint.hide{opacity:0;transform:translateX(-50%) translateY(-14px)}
 #ret{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 20px rgba(77,227,255,.7),inset 0 0 14px rgba(77,227,255,.4);animation:rt 2.4s ease-in-out infinite}
 #ret::before,#ret::after{content:"";position:absolute;background:#fff;left:50%;top:50%;transform:translate(-50%,-50%)}
-#ret::before{width:2px;height:14px}#ret::after{width:14px;height:2px}
+#ret::before{width:2px;height:14px}
+#ret::after{width:14px;height:2px}
 @keyframes rt{50%{transform:scale(1.12);opacity:.7}}
 body[data-m=view] #ret,body[data-m=trans] #ret,body[data-m=view] #pill,body[data-m=trans] #pill,body[data-m=view] #shut,body[data-m=trans] #shut,body[data-m=view] #go,body[data-m=trans] #go,body[data-m=trans] #reset{display:none}
 #bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);display:flex;align-items:center;justify-content:center;gap:26px}
@@ -51,11 +55,14 @@ body[data-m=view] #ret,body[data-m=trans] #ret,body[data-m=view] #pill,body[data
 #shut i{width:64px;height:64px;border-radius:50%;background:#fff;transition:transform .15s}
 #shut:active i{transform:scale(.8)}
 #flash{position:fixed;inset:0;z-index:8;background:#fff;opacity:0;pointer-events:none}
-#flash.f{animation:fa .5s ease-out}@keyframes fa{from{opacity:.85}to{opacity:0}}
+#flash.f{animation:fa .5s ease-out}
+@keyframes fa{from{opacity:.85}
+to{opacity:0}}
 #load{position:fixed;inset:0;z-index:7;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .6s}
 body[data-m=trans] #load{opacity:1}
 #lt{font-size:clamp(20px,5vw,30px);letter-spacing:.3em;text-transform:uppercase;font-weight:600;text-shadow:0 0 30px var(--a);margin:0;transition:opacity .4s}
-*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
 :root{--sp:cubic-bezier(.34,1.45,.64,1);--sm:cubic-bezier(.22,1,.36,1)}
 html,body{font-family:-apple-system,"SF Pro Display","Helvetica Neue","Space Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 @keyframes rise2{from{opacity:0;transform:translateY(26px) scale(.96);filter:blur(14px)}}
@@ -67,14 +74,16 @@ h1{font-weight:600;letter-spacing:-.03em;font-size:clamp(56px,17vw,120px);backgr
 .tag{font-weight:400;letter-spacing:.01em;animation:rise2 1.5s .2s var(--sm) both}
 .steps span{font-size:13px;font-weight:500;animation-name:rise2;animation-duration:1.3s;animation-timing-function:var(--sm)}
 #start{padding:17px 40px;font-weight:600;letter-spacing:0;font-size:17px;color:#0a0b14;background:rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 12px 44px rgba(124,140,255,.5);transition:transform .5s var(--sp);animation:rise2 1.3s 1s var(--sm) both,breathe 4s 2.4s ease-in-out infinite}
-#start::after{display:none}#start:active{transform:scale(.94)}
+#start::after{display:none}
+#start:active{transform:scale(.94)}
 #hud::after{content:"";position:fixed;left:0;right:0;bottom:0;height:210px;background:linear-gradient(transparent,rgba(0,0,0,.4));pointer-events:none;z-index:-1}
 #pill{padding:7px 16px;font-size:14px;font-weight:500;color:rgba(255,255,255,.65);font-variant-numeric:tabular-nums}
 #pill b{font-size:17px;font-weight:600;color:#fff}
 #hint{background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;font-size:15px;font-weight:500;text-shadow:0 1px 14px rgba(0,0,0,.65);transition:opacity .7s var(--sm),transform .7s var(--sm)}
 #bar{gap:30px}
 .g{min-width:56px;height:56px;border-radius:28px;font-size:15px;font-weight:600;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .5s var(--sp),opacity .45s,box-shadow .45s}
-.g svg{flex:none}.g:active{transform:scale(.9)}
+.g svg{flex:none}
+.g:active{transform:scale(.9)}
 #go{opacity:.35;transform:scale(.92)}
 #go.on{opacity:1;transform:scale(1);background:linear-gradient(145deg,rgba(120,210,255,.6),rgba(190,130,255,.45));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 34px rgba(130,190,255,.55);animation:breathe 3s ease-in-out infinite}
 #shut{position:relative;width:86px;height:86px;padding:0;border:0;background:none;box-shadow:none;display:grid;place-items:center;transition:transform .5s var(--sp)}
@@ -83,7 +92,8 @@ h1{font-weight:600;letter-spacing:-.03em;font-size:clamp(56px,17vw,120px);backgr
 #shut .tr{stroke:rgba(255,255,255,.35)}
 #shut .pg{stroke:#fff;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s var(--sm);filter:drop-shadow(0 0 6px rgba(255,255,255,.9))}
 #shut i{width:68px;height:68px;border-radius:50%;background:linear-gradient(180deg,#fff,#dde3ff);box-shadow:0 4px 22px rgba(0,0,0,.35),inset 0 -3px 6px rgba(120,130,200,.25);transition:transform .4s var(--sp)}
-#shut:active i{transform:scale(.82)}#shut.pop i{animation:pp .6s var(--sp)}
+#shut:active i{transform:scale(.82)}
+#shut.pop i{animation:pp .6s var(--sp)}
 @keyframes pp{from{transform:scale(.8)}}
 #ret{width:58px;height:58px;margin:-29px;border:1.5px solid rgba(255,255,255,.8);background:radial-gradient(circle,#fff 0 3px,transparent 4px);box-shadow:0 0 24px rgba(255,255,255,.25);animation:none;--d:0;transition:transform .35s var(--sm),border-color .3s,box-shadow .3s}
 #ret::before,#ret::after{display:none}
@@ -91,15 +101,22 @@ h1{font-weight:600;letter-spacing:-.03em;font-size:clamp(56px,17vw,120px);backgr
 #flash.f{animation:fa .7s var(--sm)}
 #lt{font-size:clamp(17px,4.4vw,24px);font-weight:500;letter-spacing:.01em;text-transform:none;text-shadow:0 2px 24px rgba(0,0,0,.5);padding:15px 28px;border-radius:99px;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.05));backdrop-filter:blur(24px) saturate(190%);-webkit-backdrop-filter:blur(24px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 40px rgba(0,0,0,.3)}
 #lt:empty{display:none}
-#flash.f{animation:fa .8s var(--sm)}@keyframes fa{from{opacity:.3}to{opacity:0}}
+#flash.f{animation:fa .8s var(--sm)}
+@keyframes fa{from{opacity:.3}
+to{opacity:0}}
 #auto{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;height:34px;min-width:0;padding:0 14px 0 12px;font-size:13px;font-weight:600;pointer-events:auto;gap:8px}
 #auto i{width:8px;height:8px;border-radius:50%;background:#6dffb0;box-shadow:0 0 10px #6dffb0;transition:.4s}
-#auto.off{color:rgba(255,255,255,.6)}#auto.off i{background:rgba(255,255,255,.35);box-shadow:none}
+#auto.off{color:rgba(255,255,255,.6)}
+#auto.off i{background:rgba(255,255,255,.35);box-shadow:none}
 body[data-m=view] #auto,body[data-m=trans] #auto{display:none}
 #vig{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 1.8s;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(3,4,12,.55))}
 body[data-m=view] #vig{opacity:1}
-#arrow{position:absolute;top:236px;left:50%;transform:translateX(-50%);padding:5px 13px;border-radius:99px;font-size:12px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .5s var(--sm);background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.06));backdrop-filter:blur(20px) saturate(190%);-webkit-backdrop-filter:blur(20px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 22px rgba(0,0,0,.28)}
+#arrow{--h:0;position:absolute;top:112px;left:50%;width:130px;height:130px;margin-left:-65px;perspective:420px;display:grid;place-items:center;opacity:0;transition:opacity .5s var(--sm)}
 #arrow.on{opacity:1}
+#arrow::before{content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle,rgba(120,225,255,calc(.18 + .5*var(--h))),transparent 70%);filter:blur(10px)}
+#a3{position:relative;width:62px;height:86px;transform-style:preserve-3d;will-change:transform}
+#a3 i{position:absolute;inset:0;clip-path:polygon(50% 0,100% 46%,69% 46%,69% 100%,31% 100%,31% 46%,0 46%)}
+#arrow b{position:absolute;top:122px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.06));backdrop-filter:blur(20px) saturate(190%);-webkit-backdrop-filter:blur(20px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 22px rgba(0,0,0,.28)}
 body[data-m=view] #arrow,body[data-m=trans] #arrow{display:none}
 .ver{position:relative;margin:0;font-size:11px;color:rgba(255,255,255,.4);animation:rise2 1.3s 1.4s var(--sm) both}
 </style></head>
@@ -108,12 +125,15 @@ body[data-m=view] #arrow,body[data-m=trans] #arrow{display:none}
 <section id="intro"><div class="bl"></div><div class="bl"></div><div class="bl"></div>
 <h1>Sphera</h1><p class="tag">Fige ton monde. Entre dedans.</p>
 <div class="steps"><span>① Photographie</span><span>② Fige dans l’espace</span><span>③ Entre en 3D</span></div>
-<button id="start">Ouvrir la caméra</button><p class="ver">version 6 · flèche 3D · recalage global</p></section>
-<div id="hud"><div id="pill"><b id="n">0</b> / <span id="tot">30</span></div><div id="hint"></div><div id="ret"></div><div id="arrow"><b></b></div><button class="g" id="auto" aria-label="Capture automatique"><i></i><span>Auto</span></button>
+<button id="start">Ouvrir la caméra</button><p class="ver">version 7 · flèche 3D · recalage renforcé</p></section>
+<div id="hud"><div id="pill"><b id="n">0</b> / <span id="tot">30</span></div><div id="hint"></div><div id="ret"></div><div id="arrow"><div id="a3"></div><b></b></div><button class="g" id="auto" aria-label="Capture automatique"><i></i><span>Auto</span></button>
 <div id="bar"><button class="g" id="reset" aria-label="Recommencer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button><button id="shut" aria-label="Photo"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="46"/><circle id="pr" class="pg" cx="50" cy="50" r="46" pathLength="1"/></svg><i></i></button><button class="g" id="go"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>Assembler</span></button></div></div>
 <div id="vig"></div><div id="flash"></div><div id="load"><p id="lt"></p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+addEventListener('error',e=>{let d=document.getElementById('dbg');if(!d){d=document.createElement('div');d.id='dbg';
+ d.style.cssText='position:fixed;left:8px;right:8px;bottom:130px;z-index:99;font:11px monospace;color:#ff9a9a;background:rgba(0,0,0,.65);padding:6px 9px;border-radius:9px;pointer-events:none';document.body.appendChild(d)}
+ d.textContent='⚠ '+e.message+' (ligne '+e.lineno+')'});
 const $=s=>document.querySelector(s),T=THREE,R=4,D2R=Math.PI/180,VF=+new URLSearchParams(location.search).get("fov")||66;
 let tp=0,mode='intro',stream=null,hasGyro=false,yaw=0,pitch=0,fovT=76,dwell=0,tS=0,idle=1,dr=0,lx=0,ly=0,auto=true,tol=.3,vx=0,vy=0,gsum=null,gn=0,VFe=VF,arA=0,arT=null,arSeen=false,arX=0,arY=1,arPX=0,arPY=0,arLk=null;const arEl=document.getElementById("arrow"),arD=document.querySelector("#arrow b"),arS=arEl.firstChild,qinv=new THREE.Quaternion();
 const retEl=$('#ret'),v=$('#v'),shots=[],targets=[],f0=new T.Vector3(),pf=new T.Vector3(0,0,-1),F=new T.Vector3();
@@ -142,6 +162,9 @@ const aScene=new T.Scene(),aCam=new T.PerspectiveCamera(32,1,.1,50),arrow3=new T
 {const sh=new T.Mesh(new T.CylinderGeometry(.16,.16,.9,40),am),hd=new T.Mesh(new T.ConeGeometry(.46,.9,48),am),cp=new T.Mesh(new T.SphereGeometry(.16,24,16),am);
  sh.position.y=-.4;hd.position.y=.5;cp.position.y=-.85;arrow3.add(sh,hd,cp);arrow3.scale.setScalar(.001);aScene.add(arrow3,new T.AmbientLight(0xffffff,.6));
  const dl=new T.DirectionalLight(0xffffff,1.1);dl.position.set(2,3,4);aScene.add(dl);const pl=new T.PointLight(0x7fe3ff,1.4,20);pl.position.set(-3,-2,3);aScene.add(pl)}
+const a3=document.getElementById('a3'),av=new T.Vector3(0,1,0);
+for(let k=0;k<16;k++){const e=document.createElement('i'),t=k/15;e.style.transform='translateZ('+((k-7.5)*2.2)+'px)';
+ e.style.background='linear-gradient(160deg,hsl(205,'+(65+t*25)+'%,'+(26+t*64)+'%),hsl(235,60%,'+(16+t*40)+'%))';a3.appendChild(e)}
 /* UI */
 const hint=t=>{const h=$('#hint');h.classList.remove('hide');h.textContent=t;clearTimeout(hint.t);hint.t=setTimeout(()=>h.classList.add('hide'),5200)};
 async function startCam(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});v.srcObject=stream;await v.play()}catch(e){stream=null;hint('Caméra indisponible : mode démo (glisse pour tourner)')}}
@@ -183,7 +206,7 @@ function align(q,g,nbs,fine){
  if(!fine)for(const f of[.94,.97,1,1.03,1.06])for(let dy=-7;dy<=7;dy++)for(let dp=-3;dp<=3;dp++){const y=dy*.0075,p=dp*.0075,s=ev(f,y,p,0);if(s>b.s)b={s,y,p,r:0,f}}
  const c=b;for(const df of[-.015,0,.015])for(let dy=-2;dy<=2;dy++)for(let dp=-2;dp<=2;dp++)for(let dr=-2;dr<=2;dr++){
   const f=c.f+df,y=c.y+dy*.0025,p=c.p+dp*.0025,r=dr*.006,s=ev(f,y,p,r);if(s>b.s)b={s,y,p,r,f}}
- return b.s>.4&&b.s>z+(fine?.012:.04)?b:null}
+ return b.s>.22&&b.s>z+(fine?.008:.025)?b:null}
 function refine(){let pass=0,i=0;const fs=[];
  const step=()=>{if(mode!=='trans')return;
   if(i>=shots.length){pass++;i=0;if(fs.length){const m=fs.reduce((a,b)=>a+b,0)/fs.length;VFe=Math.max(54,Math.min(82,2*Math.atan(Math.tan(VFe*D2R/2)*(1+.5*(m-1)))/D2R));fs.length=0}
@@ -221,7 +244,7 @@ function snap(){
  let left=0;targets.forEach(t=>{if(!t.done&&t.d.angleTo(F)<tol)t.done=true;if(!t.done)left++});
  targets.forEach(t=>{if(t.done&&!t.fade)t.fade=performance.now()/1000});ripple(F);dwell=0;
  const fl=$('#flash');fl.classList.remove('f');void fl.offsetWidth;fl.classList.add('f');navigator.vibrate&&navigator.vibrate(18);
- upd();hint(left?`Super ! Encore ${left} anneaux : tourne lentement, haut et bas aussi`:'Sphère complète ✦ Appuie sur 3D')}
+ upd();hint((al?'Recalée ✓ · ':'')+(left?`Super ! Encore ${left} anneaux : tourne lentement, haut et bas aussi`:'Sphère complète ✦ Appuie sur 3D'))}
 const ripples=[];
 function ripple(d){const m=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthTest:false,side:T.DoubleSide}),r=new T.Mesh(new T.RingGeometry(.9,.94,64),m);r.position.copy(d).multiplyScalar(R*.95);r.lookAt(0,0,0);r.renderOrder=998;scene.add(r);ripples.push({r,m,b:performance.now()/1000,dl:0});const r2=r.clone(),m2=m.clone();r2.material=m2;m2.opacity=0;scene.add(r2);ripples.push({r:r2,m:m2,b:performance.now()/1000+.14,dl:1});const s=$('#shut');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
 $('#shut').onclick=snap;
@@ -271,8 +294,9 @@ function tick(){requestAnimationFrame(tick);
    const on=shots.length>=4&&!!bt&&bd>.28;arEl.classList.toggle('on',on);arS3+=((on?1:0)-arS3)*Math.min(1,dt*7);
    if(bt&&shots.length>=4){if(on&&!arSeen){arSeen=true;hint('Suis la flèche 3D : elle te guide vers le prochain cercle')}
     const l=bt.d.clone().applyQuaternion(qinv.copy(cam.quaternion).invert()).normalize(),h=1-ss(.28,1.2,bd);
-    tq3.setFromUnitVectors(UP,l);aq.slerp(tq3,1-Math.exp(-dt*14));arrow3.quaternion.copy(aq);arrow3.position.copy(l).multiplyScalar(.05*Math.sin(now*4));
-    arrow3.scale.setScalar(.001+arS3*(.92+.08*Math.sin(now*3)));am.emissive.setRGB(.1+.15*h,.3+.45*h,.4+.5*h);
+    av.lerp(l,Math.min(1,dt*14)).normalize();
+    a3.style.transform='rotateZ('+Math.atan2(av.x,av.y)+'rad) rotateX('+Math.asin(Math.max(-1,Math.min(1,-av.z)))+'rad) scale('+(.001+arS3*(.95+.05*Math.sin(now*3)))+')';
+    arEl.style.setProperty('--h',h.toFixed(3));
     arD.textContent=Math.round(bd/D2R)+"°";
     if(bd<.28&&arLk!==bt){arLk=bt;navigator.vibrate&&navigator.vibrate(10)}}}
   targets.forEach((t,i)=>{if(t.done){if(t.g.visible){const k=Math.min(1,(now-t.fade)/.5);t.g.scale.setScalar(1+.9*eo(k));t.m.opacity=1-k;t.m2.opacity=.1*(1-k);if(k>=1)t.g.visible=false}return}const a=t.d.angleTo(F);
@@ -281,6 +305,6 @@ function tick(){requestAnimationFrame(tick);
   retEl.classList.toggle('lock',!!hit&&auto);retEl.style.setProperty('--d',Math.min(1,dwell/.8));if(auto&&hit&&sp<.3){dwell+=dt;hit.g.scale.setScalar(1-eo(Math.min(1,dwell/.8))*.45);hit.m2.opacity=.1+dwell*.4;if(dwell>.8)snap()}else dwell=0}
  for(let i=ripples.length-1;i>=0;i--){const q=ripples[i],k=(now-q.b)/1.2;if(k>=1){scene.remove(q.r);ripples.splice(i,1);continue}if(k<0){q.m.opacity=0;continue}q.r.scale.setScalar(1+(q.dl?2:3.2)*eo(k));q.m.opacity=(q.dl?.3:.7)*Math.pow(1-k,1.6)}
  renderer.clear();renderer.render(scene,cam);
- if(mode==='cap'&&arS3>.02){const S=130,x=(innerWidth-S)/2,y=innerHeight-118-S;renderer.setScissorTest(true);renderer.setViewport(x,y,S,S);renderer.setScissor(x,y,S,S);renderer.clearDepth();renderer.render(aScene,aCam);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight)}}
+ if(false&&arS3>.02){const S=130,x=(innerWidth-S)/2,y=innerHeight-118-S;renderer.setScissorTest(true);renderer.setViewport(x,y,S,S);renderer.setScissor(x,y,S,S);renderer.clearDepth();renderer.render(aScene,aCam);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight)}}
 tick();
 </script></body></html>
